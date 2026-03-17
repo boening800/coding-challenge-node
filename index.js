@@ -5,28 +5,26 @@ app.use(express.json());
 
 const PORT = process.env.PORT || 8080;
 
-// Función para multiplicar matrices
-function multiplicarMatrices(A, B) {
-  const filasA = A.length;
-  const colsA = A[0].length;
-  const filasB = B.length;
-  const colsB = B[0].length;
+// Función para obtener el valor máximo
+function obtenerMaximo(Q, R) {
+  let max = -Infinity;
 
-  if (colsA !== filasB) {
-    throw new Error("Dimensiones incompatibles para multiplicación");
-  }
-
-  const resultado = Array.from({ length: filasA }, () => Array(colsB).fill(0));
-
-  for (let i = 0; i < filasA; i++) {
-    for (let j = 0; j < colsB; j++) {
-      for (let k = 0; k < colsA; k++) {
-        resultado[i][j] += A[i][k] * B[k][j];
+  const procesarMatriz = (matriz) => {
+    for (let i = 0; i < matriz.length; i++) {
+      for (let j = 0; j < matriz[i].length; j++) {
+        if (matriz[i][j] > max) {
+          max = matriz[i][j];
+        }
       }
     }
-  }
-  return resultado;
+  };
+
+  procesarMatriz(Q);
+  procesarMatriz(R);
+
+  return max;
 }
+
 
 // Ruta para procesar matrices
 app.post('/procesar', (req, res) => {
@@ -38,7 +36,7 @@ app.post('/procesar', (req, res) => {
     }
 
     // Operación adicional: multiplicar Q * R
-    const M = multiplicarMatrices(Q, R);
+    const M = obtenerMaximo(Q, R);
 
     res.json({ Q, R, M });
   } catch (error) {
